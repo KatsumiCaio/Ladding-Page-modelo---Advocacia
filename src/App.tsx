@@ -44,7 +44,6 @@ export default function App() {
   });
 
   useEffect(() => {
-    // Simulate initial loading skeleton for supreme boutique feel
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, 600);
@@ -210,48 +209,12 @@ export default function App() {
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               className="md:hidden bg-[#F8F7F4] border-b border-[#11161D]/10 px-6 py-6 space-y-4"
             >
-              <a 
-                href="#areas" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-medium text-[#11161D]"
-              >
-                Áreas de Atuação
-              </a>
-              <a 
-                href="#escritorio" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-medium text-[#11161D]"
-              >
-                O Escritório
-              </a>
-              <a 
-                href="#socios" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-medium text-[#11161D]"
-              >
-                Sócios
-              </a>
-              <a 
-                href="#metodologia" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-medium text-[#11161D]"
-              >
-                Metodologia
-              </a>
-              <a 
-                href="#triagem" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-medium text-[#11161D]"
-              >
-                Contato
-              </a>
-              <a 
-                href="#faq" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-medium text-[#11161D]"
-              >
-                Dúvidas
-              </a>
+              <a href="#areas" onClick={() => setMobileMenuOpen(false)} className="block text-base font-medium text-[#11161D]">Áreas de Atuação</a>
+              <a href="#escritorio" onClick={() => setMobileMenuOpen(false)} className="block text-base font-medium text-[#11161D]">O Escritório</a>
+              <a href="#socios" onClick={() => setMobileMenuOpen(false)} className="block text-base font-medium text-[#11161D]">Sócios</a>
+              <a href="#metodologia" onClick={() => setMobileMenuOpen(false)} className="block text-base font-medium text-[#11161D]">Metodologia</a>
+              <a href="#triagem" onClick={() => setMobileMenuOpen(false)} className="block text-base font-medium text-[#11161D]">Contato</a>
+              <a href="#faq" onClick={() => setMobileMenuOpen(false)} className="block text-base font-medium text-[#11161D]">Dúvidas</a>
               <div className="pt-4 border-t border-[#11161D]/10">
                 <button
                   onClick={() => { setMobileMenuOpen(false); setConsultationModalOpen(true); }}
