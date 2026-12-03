@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Scale, 
@@ -6,7 +6,6 @@ import {
   FileText, 
   Building2, 
   Users, 
-  Briefcase, 
   ChevronRight, 
   Phone, 
   Mail, 
@@ -20,10 +19,12 @@ import {
   BookOpen, 
   Sparkles,
   MessageSquare,
-  HelpCircle
+  Loader2,
+  Check
 } from 'lucide-react';
 
 export default function App() {
+  const [isLoading, setIsLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
@@ -33,18 +34,49 @@ export default function App() {
   const [meetingFormat, setMeetingFormat] = useState('Videoconferência (Nacional)');
   const [clientName, setClientName] = useState('');
   const [clientMessage, setClientMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Toast notification state
+  const [toast, setToast] = useState<{ show: boolean; message: string; type: 'success' | 'info' }>({
+    show: false,
+    message: '',
+    type: 'success'
+  });
+
+  useEffect(() => {
+    // Simulate initial loading skeleton for supreme boutique feel
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const showToastMessage = (message: string, type: 'success' | 'info' = 'success') => {
+    setToast({ show: true, message, type });
+    setTimeout(() => {
+      setToast(prev => ({ ...prev, show: false }));
+    }, 4000);
+  };
 
   const handleWhatsAppRedirect = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const phone = '5511999999999';
-    const text = encodeURIComponent(
-      `Olá, Valença & Monteiro. Gostaria de solicitar uma análise de caso.\n\n` +
-      `*Área:* ${selectedArea}\n` +
-      `*Formato:* ${meetingFormat}\n` +
-      `${clientName ? `*Nome/Empresa:* ${clientName}\n` : ''}` +
-      `${clientMessage ? `*Resumo:* ${clientMessage}` : ''}`
-    );
-    window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+    setIsSubmitting(true);
+
+    showToastMessage('Preparando encaminhamento seguro...', 'info');
+
+    setTimeout(() => {
+      setIsSubmitting(false);
+      const phone = '5511999999999';
+      const text = encodeURIComponent(
+        `Olá, Valença & Monteiro. Gostaria de solicitar uma análise de caso.\n\n` +
+        `*Área:* ${selectedArea}\n` +
+        `*Formato:* ${meetingFormat}\n` +
+        `${clientName ? `*Nome/Empresa:* ${clientName}\n` : ''}` +
+        `${clientMessage ? `*Resumo:* ${clientMessage}` : ''}`
+      );
+      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+      showToastMessage('Redirecionado para atendimento via WhatsApp com sucesso!', 'success');
+    }, 800);
   };
 
   const faqs = [
@@ -66,9 +98,45 @@ export default function App() {
     }
   ];
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center p-6">
+        <div className="space-y-6 w-full max-w-md text-center">
+          <div className="w-16 h-16 bg-[#11161D] text-[#F8F7F4] flex items-center justify-center font-serif-editorial text-2xl font-bold mx-auto rounded-sm animate-pulse">
+            V&M
+          </div>
+          <div className="space-y-3">
+            <div className="h-4 bg-[#11161D]/10 rounded-full w-3/4 mx-auto animate-pulse" />
+            <div className="h-3 bg-[#11161D]/10 rounded-full w-1/2 mx-auto animate-pulse" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F8F7F4] text-[#11161D] font-sans selection:bg-[#A68246]/20 selection:text-[#11161D]">
       
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toast.show && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed top-24 right-6 z-50 bg-[#11161D] text-[#F8F7F4] px-5 py-4 rounded-sm shadow-2xl border border-[#A68246]/30 flex items-center gap-3 max-w-sm"
+          >
+            {toast.type === 'success' ? (
+              <CheckCircle2 className="w-5 h-5 text-[#25D366] shrink-0" />
+            ) : (
+              <Loader2 className="w-5 h-5 text-[#A68246] shrink-0 animate-spin" />
+            )}
+            <p className="text-sm font-medium">{toast.message}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Top Banner OAB Notice */}
       <div className="bg-[#11161D] text-[#F8F7F4]/80 text-xs py-2 px-4 text-center tracking-wide border-b border-[#F8F7F4]/10">
         <span className="font-semibold text-[#A68246] mr-2">OAB/SP 412.890</span> 
@@ -76,7 +144,12 @@ export default function App() {
       </div>
 
       {/* Navbar */}
-      <nav className="sticky top-0 z-50 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-[#11161D]/10 transition-all">
+      <motion.nav 
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="sticky top-0 z-40 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-[#11161D]/10 transition-all"
+      >
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           
           {/* Logo / Monogram */}
@@ -108,6 +181,7 @@ export default function App() {
           <div className="hidden md:flex items-center gap-4">
             <motion.button
               whileTap={{ scale: 0.98 }}
+              whileHover={{ scale: 1.02 }}
               onClick={() => setConsultationModalOpen(true)}
               className="bg-[#11161D] text-[#F8F7F4] px-5 py-2.5 rounded-sm text-sm font-medium tracking-wide hover:bg-[#1E293B] transition-all shadow-sm flex items-center gap-2"
             >
@@ -133,6 +207,7 @@ export default function App() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               className="md:hidden bg-[#F8F7F4] border-b border-[#11161D]/10 px-6 py-6 space-y-4"
             >
               <a 
@@ -188,7 +263,7 @@ export default function App() {
             </motion.div>
           )}
         </AnimatePresence>
-      </nav>
+      </motion.nav>
 
       {/* Hero Section Editorial Assimétrica */}
       <section className="relative pt-16 pb-24 md:pt-24 md:pb-32 overflow-hidden">
@@ -197,7 +272,7 @@ export default function App() {
             
             {/* Left Content Column */}
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-7 space-y-8"
@@ -222,6 +297,7 @@ export default function App() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
                 <motion.a 
                   whileTap={{ scale: 0.98 }}
+                  whileHover={{ scale: 1.02 }}
                   href="#triagem"
                   className="bg-[#11161D] text-[#F8F7F4] px-8 py-4 rounded-sm text-sm font-medium tracking-wide hover:bg-[#1E293B] transition-all text-center flex items-center justify-center gap-3 shadow-lg shadow-[#11161D]/10"
                 >
@@ -231,6 +307,7 @@ export default function App() {
 
                 <motion.a 
                   whileTap={{ scale: 0.98 }}
+                  whileHover={{ scale: 1.02 }}
                   href="#areas"
                   className="bg-transparent border border-[#11161D]/20 text-[#11161D] px-8 py-4 rounded-sm text-sm font-medium tracking-wide hover:bg-[#EFECE6] transition-all text-center flex items-center justify-center gap-2"
                 >
@@ -266,6 +343,7 @@ export default function App() {
                 <img 
                   src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80" 
                   alt="Escritório Valença & Monteiro" 
+                  loading="lazy"
                   className="w-full h-[480px] object-cover grayscale contrast-125 hover:grayscale-0 transition-all duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#11161D]/80 via-transparent to-transparent flex items-end p-8">
@@ -321,8 +399,11 @@ export default function App() {
             
             {/* Card 2x1 (Featured) - Direito Empresarial & Societário */}
             <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               whileHover={{ y: -4 }}
-              transition={{ duration: 0.3 }}
               className="md:col-span-2 bg-[#FFFFFF] p-8 md:p-10 rounded-sm border border-[#11161D]/12 shadow-[0_12px_32px_-12px_rgba(17,22,29,0.06)] flex flex-col justify-between group"
             >
               <div className="space-y-6">
@@ -359,8 +440,11 @@ export default function App() {
 
             {/* Card 1x1 - Contratos & Negociações */}
             <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
               whileHover={{ y: -4 }}
-              transition={{ duration: 0.3 }}
               className="bg-[#FFFFFF] p-8 rounded-sm border border-[#11161D]/12 shadow-[0_12px_32px_-12px_rgba(17,22,29,0.06)] flex flex-col justify-between group"
             >
               <div className="space-y-6">
@@ -385,8 +469,11 @@ export default function App() {
 
             {/* Card 1x1 - Planejamento Patrimonial & Sucessório */}
             <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
               whileHover={{ y: -4 }}
-              transition={{ duration: 0.3 }}
               className="bg-[#FFFFFF] p-8 rounded-sm border border-[#11161D]/12 shadow-[0_12px_32px_-12px_rgba(17,22,29,0.06)] flex flex-col justify-between group"
             >
               <div className="space-y-6">
@@ -411,8 +498,11 @@ export default function App() {
 
             {/* Card 1x1 - Contencioso Cível Estratégico */}
             <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
               whileHover={{ y: -4 }}
-              transition={{ duration: 0.3 }}
               className="md:col-span-2 bg-[#FFFFFF] p-8 md:p-10 rounded-sm border border-[#11161D]/12 shadow-[0_12px_32px_-12px_rgba(17,22,29,0.06)] flex flex-col justify-between group"
             >
               <div className="space-y-6">
@@ -457,7 +547,13 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-6">
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-20">
-            <div className="lg:col-span-6 space-y-6">
+            <motion.div 
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6 space-y-6"
+            >
               <span className="text-xs uppercase tracking-widest text-[#A68246] font-semibold block">
                 Filosofia Boutique
               </span>
@@ -477,20 +573,28 @@ export default function App() {
                   <p className="text-xs text-[#4A5568] mt-1">Soluções jurídicas alinhadas aos objetivos financeiros.</p>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+            <motion.div 
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6 grid grid-cols-2 gap-4"
+            >
               <img 
                 src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80" 
                 alt="Reunião executiva" 
+                loading="lazy"
                 className="w-full h-72 object-cover rounded-sm grayscale contrast-125"
               />
               <img 
                 src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=80" 
                 alt="Análise contratual" 
+                loading="lazy"
                 className="w-full h-72 object-cover rounded-sm grayscale contrast-125 mt-8"
               />
-            </div>
+            </motion.div>
           </div>
 
           {/* Sócios Section */}
@@ -507,11 +611,18 @@ export default function App() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
               
               {/* Dr. Henrique Valença */}
-              <div className="bg-[#FFFFFF] p-8 md:p-10 rounded-sm border border-[#11161D]/12 shadow-[0_12px_32px_-12px_rgba(17,22,29,0.06)]">
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="bg-[#FFFFFF] p-8 md:p-10 rounded-sm border border-[#11161D]/12 shadow-[0_12px_32px_-12px_rgba(17,22,29,0.06)]"
+              >
                 <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center mb-6 pb-6 border-b border-[#11161D]/10">
                   <img 
                     src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=300&q=80" 
                     alt="Dr. Henrique Valença" 
+                    loading="lazy"
                     className="w-24 h-24 object-cover rounded-sm grayscale contrast-125"
                   />
                   <div>
@@ -527,14 +638,21 @@ export default function App() {
                   <BookOpen className="w-4 h-4 text-[#A68246]" />
                   <span>Autor de artigos em revistas especializadas de Governança Corporativa.</span>
                 </div>
-              </div>
+              </motion.div>
 
               {/* Dra. Beatriz Monteiro */}
-              <div className="bg-[#FFFFFF] p-8 md:p-10 rounded-sm border border-[#11161D]/12 shadow-[0_12px_32px_-12px_rgba(17,22,29,0.06)]">
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                className="bg-[#FFFFFF] p-8 md:p-10 rounded-sm border border-[#11161D]/12 shadow-[0_12px_32px_-12px_rgba(17,22,29,0.06)]"
+              >
                 <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center mb-6 pb-6 border-b border-[#11161D]/10">
                   <img 
                     src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80" 
                     alt="Dra. Beatriz Monteiro" 
+                    loading="lazy"
                     className="w-24 h-24 object-cover rounded-sm grayscale contrast-125"
                   />
                   <div>
@@ -550,7 +668,7 @@ export default function App() {
                   <BookOpen className="w-4 h-4 text-[#A68246]" />
                   <span>Professora convidada em cursos de pós-graduação em Planejamento Sucessório.</span>
                 </div>
-              </div>
+              </motion.div>
 
             </div>
           </div>
@@ -577,7 +695,13 @@ export default function App() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             
             {/* Step 01 */}
-            <div className="bg-[#1E293B]/60 p-8 rounded-sm border border-[#F8F7F4]/10 relative">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="bg-[#1E293B]/60 p-8 rounded-sm border border-[#F8F7F4]/10 relative"
+            >
               <span className="font-serif-editorial text-5xl font-bold text-[#A68246]/40 block mb-4">
                 01
               </span>
@@ -587,10 +711,16 @@ export default function App() {
               <p className="text-[#F8F7F4]/70 text-sm leading-relaxed">
                 Envio preliminar do resumo do caso com assinatura automática de Acordo de Confidencialidade (NDA). Análise prévia de eventuais conflitos de interesse.
               </p>
-            </div>
+            </motion.div>
 
             {/* Step 02 */}
-            <div className="bg-[#1E293B]/60 p-8 rounded-sm border border-[#F8F7F4]/10 relative">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="bg-[#1E293B]/60 p-8 rounded-sm border border-[#F8F7F4]/10 relative"
+            >
               <span className="font-serif-editorial text-5xl font-bold text-[#A68246]/40 block mb-4">
                 02
               </span>
@@ -600,10 +730,16 @@ export default function App() {
               <p className="text-[#F8F7F4]/70 text-sm leading-relaxed">
                 Sessão de 60 minutos diretamente com um dos sócios fundadores para mapeamento detalhado dos riscos legais, cenários possíveis e viabilidade técnica.
               </p>
-            </div>
+            </motion.div>
 
             {/* Step 03 */}
-            <div className="bg-[#1E293B]/60 p-8 rounded-sm border border-[#F8F7F4]/10 relative">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="bg-[#1E293B]/60 p-8 rounded-sm border border-[#F8F7F4]/10 relative"
+            >
               <span className="font-serif-editorial text-5xl font-bold text-[#A68246]/40 block mb-4">
                 03
               </span>
@@ -613,7 +749,7 @@ export default function App() {
               <p className="text-[#F8F7F4]/70 text-sm leading-relaxed">
                 Apresentação do plano de ação jurídico personalizado com cronograma transparente, honorários alinhados à OAB e relatórios periódicos de andamento.
               </p>
-            </div>
+            </motion.div>
 
           </div>
 
@@ -651,8 +787,9 @@ export default function App() {
                     'Planejamento Patrimonial',
                     'Contencioso Cível / Arbitragem'
                   ].map((area) => (
-                    <button
+                    <motion.button
                       key={area}
+                      whileTap={{ scale: 0.98 }}
                       type="button"
                       onClick={() => setSelectedArea(area)}
                       className={`p-4 text-left text-sm rounded-sm border transition-all flex items-center justify-between ${
@@ -663,7 +800,7 @@ export default function App() {
                     >
                       <span className="font-medium">{area}</span>
                       {selectedArea === area && <CheckCircle2 className="w-4 h-4 text-[#A68246]" />}
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -678,8 +815,9 @@ export default function App() {
                     'Videoconferência (Nacional)',
                     'Presencial (São Paulo - Faria Lima)'
                   ].map((format) => (
-                    <button
+                    <motion.button
                       key={format}
+                      whileTap={{ scale: 0.98 }}
                       type="button"
                       onClick={() => setMeetingFormat(format)}
                       className={`p-4 text-left text-sm rounded-sm border transition-all flex items-center justify-between ${
@@ -690,7 +828,7 @@ export default function App() {
                     >
                       <span className="font-medium">{format}</span>
                       {meetingFormat === format && <CheckCircle2 className="w-4 h-4 text-[#A68246]" />}
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -706,7 +844,7 @@ export default function App() {
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
                     placeholder="Ex: Grupo Empresarial Alfa Ltda."
-                    className="w-full bg-[#F8F7F4] border border-[#11161D]/15 rounded-sm px-4 py-3 text-sm focus:outline-none focus:border-[#11161D]"
+                    className="w-full bg-[#F8F7F4] border border-[#11161D]/15 rounded-sm px-4 py-3 text-sm focus:outline-none focus:border-[#11161D] transition-colors"
                   />
                 </div>
                 <div>
@@ -718,7 +856,7 @@ export default function App() {
                     value={clientMessage}
                     onChange={(e) => setClientMessage(e.target.value)}
                     placeholder="Ex: Reestruturação societária e acordo de sócios"
-                    className="w-full bg-[#F8F7F4] border border-[#11161D]/15 rounded-sm px-4 py-3 text-sm focus:outline-none focus:border-[#11161D]"
+                    className="w-full bg-[#F8F7F4] border border-[#11161D]/15 rounded-sm px-4 py-3 text-sm focus:outline-none focus:border-[#11161D] transition-colors"
                   />
                 </div>
               </div>
@@ -727,11 +865,22 @@ export default function App() {
               <div className="pt-4">
                 <motion.button
                   whileTap={{ scale: 0.98 }}
+                  whileHover={{ scale: 1.01 }}
                   type="submit"
-                  className="w-full bg-[#11161D] text-[#F8F7F4] py-4 rounded-sm text-sm font-medium tracking-wide hover:bg-[#1E293B] transition-all flex items-center justify-center gap-3 shadow-md"
+                  disabled={isSubmitting}
+                  className="w-full bg-[#11161D] text-[#F8F7F4] py-4 rounded-sm text-sm font-medium tracking-wide hover:bg-[#1E293B] transition-all flex items-center justify-center gap-3 shadow-md disabled:opacity-70"
                 >
-                  <MessageSquare className="w-5 h-5 text-[#A68246]" />
-                  <span>Iniciar Atendimento no WhatsApp</span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-5 h-5 text-[#A68246] animate-spin" />
+                      <span>Processando atendimento...</span>
+                    </>
+                  ) : (
+                    <>
+                      <MessageSquare className="w-5 h-5 text-[#A68246]" />
+                      <span>Iniciar Atendimento no WhatsApp</span>
+                    </>
+                  )}
                 </motion.button>
                 <p className="text-[11px] text-[#4A5568] text-center mt-3">
                   🔒 Seus dados e informações são protegidos por sigilo profissional rigoroso (OAB/SP).
@@ -899,6 +1048,7 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               className="bg-[#FFFFFF] w-full max-w-lg rounded-sm p-8 shadow-2xl border border-[#11161D]/15 relative"
             >
               <button
@@ -921,7 +1071,8 @@ export default function App() {
               </div>
 
               <div className="space-y-4">
-                <a
+                <motion.a
+                  whileTap={{ scale: 0.98 }}
                   href="https://wa.me/5511999999999?text=Olá,%20gostaria%20de%20agendar%20uma%20consulta%20presencial%20na%20Faria%20Lima."
                   target="_blank"
                   rel="noopener noreferrer"
@@ -934,9 +1085,10 @@ export default function App() {
                     </div>
                     <ChevronRight className="w-5 h-5 text-[#11161D] group-hover:translate-x-1 transition-transform" />
                   </div>
-                </a>
+                </motion.a>
 
-                <a
+                <motion.a
+                  whileTap={{ scale: 0.98 }}
                   href="https://wa.me/5511999999999?text=Olá,%20gostaria%20de%20agendar%20uma%20videoconferência."
                   target="_blank"
                   rel="noopener noreferrer"
@@ -949,7 +1101,7 @@ export default function App() {
                     </div>
                     <ChevronRight className="w-5 h-5 text-[#11161D] group-hover:translate-x-1 transition-transform" />
                   </div>
-                </a>
+                </motion.a>
               </div>
 
               <div className="mt-8 pt-4 border-t border-[#11161D]/10 text-center">
